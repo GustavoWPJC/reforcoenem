@@ -3,12 +3,21 @@ import type { Questao } from '../data/banco'
 type Alt = { letter: string; text: string | null; file: string | null; isCorrect: boolean }
 type ApiQ = {
   index: number
+  year: number
   discipline: string
   context: string | null
   files: unknown[]
   alternativesIntroduction: string | null
   alternatives: Alt[]
 }
+
+const ANOS = [2023, 2022, 2021, 2020, 2019, 2018, 2017, 2016]
+
+// posição aproximada de cada área na lista da API
+const AREAS = [
+  { offset: 135, disciplina: 'mat', classificar: classificarMatematica },
+  { offset: 45, disciplina: 'human', classificar: classificarHumanas },
+]
 
 const temImagem = (t?: string | null) =>
   !!t && (t.includes('![') || t.includes('<img') || t.includes('broken-image'))
@@ -19,53 +28,70 @@ function completa(q: ApiQ) {
   if (q.files?.length) return false
   if (temImagem(ctx) || temImagem(intro)) return false
   if (!q.alternatives.every((a) => !a.file && a.text)) return false
-  return ctx.length > 40 || intro.length > 250
+  if (ctx.length < 20 && /figura|tabela|gr[aá]fico|quadro|imagem|abaixo|a seguir/i.test(intro)) return false
+  return ctx.length > 40 || intro.length > 120
 }
 
-function classificar(texto: string): string | null {
-  const t = texto
+const limpar = (texto: string) =>
+  texto
     .toLowerCase()
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
 
-  if (/probabilidade|sorteio|sorteada|sorteado|chance/.test(t)) return 'Probabilidade'
-  if (/\bmedia\b|\bmediana\b|\bmoda\b|desvio padrao|frequencia|amostra/.test(t)) return 'Estatística'
+function classificarMatematica(texto: string): string | null {
+  const t = limpar(texto)
+  if (/probabilidade|sorteio|sorteada|sorteado|aleatori|chance/.test(t)) return 'Probabilidade'
+  if (/(?<!velocidade )\bmedia\b|mediana|\bmoda\b|desvio|frequencia|amostra/.test(t)) return 'Estatística'
   if (/regra de tres|diretamente proporcional|inversamente proporcional|grandezas/.test(t)) return 'Regra de três'
-  if (/porcentagem|%|por cento|percentual|desconto|acrescimo/.test(t)) return 'Porcentagem'
-  if (/razao|proporcao|proporcional|escala/.test(t)) return 'Razão e proporção'
+  if (/porcentagem|%|por cento|percentual|desconto|acrescimo|aumento de|reducao de/.test(t)) return 'Porcentagem'
+  if (/razao|proporcao|proporcional|escala|densidade|velocidade media/.test(t)) return 'Razão e proporção'
   return null
+}
+
+function classificarHumanas(texto: string): string | null {
+  const t = limpar(texto)
+  if (/filosof|platao|aristoteles|socrates|descartes|kant|nietzsche|hobbes|locke|rousseau|iluminis|\betica\b/.test(t)) return 'Filosofia'
+  if (/sociolog|durkheim|weber|marx|desigualdade|movimento social|cidadania|identidade|preconceito|ideologia|capitalis/.test(t)) return 'Sociologia'
+  if (/relevo|clima|bioma|urbaniza|migrac|desmatament|territori|geopolit|globalizac|agricultura|hidrograf|populacao|paisagem|espaco geografico|ambiental/.test(t)) return 'Geografia'
+  if (/seculo|imperio|colonia|revolucao|ditadura|guerra|escravi|republica|vargas|independencia|monarquia|idade media|feudal|nazis|fascis/.test(t)) return 'História'
+  return null
+}
+
+async function buscar(ano: number, area: (typeof AREAS)[number]): Promise<Questao[]> {
+  const res = await fetch(`https://api.enem.dev/v1/exams/${ano}/questions?limit=50&offset=${area.offset}`)
+  if (!res.ok) throw new Error(`APIENEM ${ano} indisponível`)
+  const json: { questions: ApiQ[] } = await res.json()
+
+  return json.questions
+    .filter((q) => q.discipline.includes(area.disciplina))
+    .filter(completa)
+    .flatMap((q) => {
+      const enunciado = [q.context, q.alternativesIntroduction].filter(Boolean).join('\n\n')
+      const assunto = area.classificar(enunciado)
+      if (!assunto) return []
+      return [{
+        id: `enem${ano}-${q.index}`,
+        assunto,
+        enunciado,
+        alternativas: q.alternatives.map((a) => `${a.letter}) ${a.text}`),
+        correta: q.alternatives.findIndex((a) => a.isCorrect),
+      }]
+    })
 }
 
 let cache: Promise<Questao[]> | null = null
 
-export function buscarMatematicaEnem(): Promise<Questao[]> {
+export function buscarQuestoesEnem(): Promise<Questao[]> {
   if (!cache) {
-    cache = fetch('https://api.enem.dev/v1/exams/2023/questions?limit=50&offset=135')
-      .then((res) => {
-        if (!res.ok) throw new Error('APIENEM indisponível')
-        return res.json() as Promise<{ questions: ApiQ[] }>
-      })
-      .then((json) =>
-        json.questions
-          .filter((q) => q.discipline.includes('mat'))
-          .filter(completa)
-          .flatMap((q) => {
-            const enunciado = [q.context, q.alternativesIntroduction].filter(Boolean).join('\n\n')
-            const assunto = classificar(enunciado)
-            if (!assunto) return []
-            return [{
-              id: `enem2023-${q.index}`,
-              assunto,
-              enunciado,
-              alternativas: q.alternatives.map((a) => `${a.letter}) ${a.text}`),
-              correta: q.alternatives.findIndex((a) => a.isCorrect),
-            }]
-          })
-      )
-      .catch((e) => {
+    const pedidos = ANOS.flatMap((ano) => AREAS.map((area) => buscar(ano, area)))
+    cache = Promise.allSettled(pedidos).then((rs) => {
+      const ok = rs.flatMap((r) => (r.status === 'fulfilled' ? r.value : []))
+      if (ok.length === 0) {
         cache = null
-        throw e
-      })
+        throw new Error('APIENEM indisponível')
+      }
+      return ok
+    })
   }
   return cache
 }

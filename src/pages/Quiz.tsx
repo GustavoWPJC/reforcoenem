@@ -3,7 +3,7 @@ import { useParams, Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { banco } from '../data/banco'
 import type { Questao } from '../data/banco'
-import { buscarMatematicaEnem } from '../lib/apienem'
+import { buscarQuestoesEnem } from '../lib/apienem'
 
 export default function Quiz() {
   const { assunto = '' } = useParams()
@@ -18,7 +18,7 @@ export default function Quiz() {
     setRespostas({})
     setBuscando(true)
 
-    buscarMatematicaEnem()
+    buscarQuestoesEnem()
       .then((api) => {
         if (ativo) setQuestoes([...locais, ...api.filter((q) => q.assunto === assunto)])
       })
@@ -65,7 +65,9 @@ export default function Quiz() {
             <div className="flex items-center justify-between">
               <p className="font-semibold">Questão {n + 1}</p>
               {q.id.startsWith('enem') && (
-                <span className="text-xs bg-amber-100 text-amber-700 rounded-full px-2 py-0.5">ENEM 2023</span>
+                <span className="text-xs bg-amber-100 text-amber-700 rounded-full px-2 py-0.5">
+                    ENEM {q.id.split('-')[0].replace('enem', '')}
+                </span>
               )}
             </div>
             <p className="text-sm whitespace-pre-line">{q.enunciado}</p>

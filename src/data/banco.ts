@@ -6,7 +6,18 @@ export type Questao = {
   correta: number // índice da alternativa certa
 }
 
-export const ASSUNTOS = ['Porcentagem', 'Razão e proporção', 'Regra de três', 'Estatística', 'Probabilidade']
+export const MATERIAS = [
+  {
+    nome: 'Matemática',
+    subtitulo: 'Matemática e suas Tecnologias',
+    assuntos: ['Porcentagem', 'Razão e proporção', 'Regra de três', 'Estatística', 'Probabilidade'],
+  },
+  {
+    nome: 'Ciências Humanas',
+    subtitulo: 'Ciências Humanas e suas Tecnologias',
+    assuntos: ['História', 'Geografia', 'Filosofia', 'Sociologia'],
+  },
+]
 
 export const banco: Questao[] = [
   { id: 'p1', assunto: 'Porcentagem', enunciado: 'Um produto custa R$ 120,00 e recebe 15% de desconto. Qual é o preço final?', alternativas: ['R$ 100,00', 'R$ 102,00', 'R$ 108,00', 'R$ 110,00'], correta: 1 },
@@ -21,4 +32,12 @@ export const banco: Questao[] = [
   { id: 'e2', assunto: 'Estatística', enunciado: 'Qual é a mediana do conjunto 3, 9, 5, 7, 1?', alternativas: ['3', '5', '7', '9'], correta: 1 },
   { id: 'pr1', assunto: 'Probabilidade', enunciado: 'Ao lançar um dado comum, qual a probabilidade de sair um número par?', alternativas: ['1/6', '1/3', '1/2', '2/3'], correta: 2 },
   { id: 'pr2', assunto: 'Probabilidade', enunciado: 'Uma urna tem 3 bolas vermelhas e 7 azuis. Qual a probabilidade de sortear uma vermelha?', alternativas: ['3/7', '3/10', '7/10', '1/3'], correta: 1 },
+  { id: 'hu-h1', assunto: 'História', enunciado: 'Em que ano foi proclamada a República no Brasil?', alternativas: ['1822', '1888', '1889', '1930'], correta: 2 },
+  { id: 'hu-h2', assunto: 'História', enunciado: 'A Lei Áurea, que aboliu a escravidão no Brasil, foi assinada em:', alternativas: ['1871', '1885', '1888', '1889'], correta: 2 },
+  { id: 'hu-g1', assunto: 'Geografia', enunciado: 'Qual bioma brasileiro é marcado por árvores de troncos retorcidos, solos ácidos e duas estações bem definidas (seca e chuvosa)?', alternativas: ['Caatinga', 'Cerrado', 'Pampa', 'Mata Atlântica'], correta: 1 },
+  { id: 'hu-g2', assunto: 'Geografia', enunciado: 'O aumento da proporção de pessoas que vivem nas cidades em relação ao campo é chamado de:', alternativas: ['Urbanização', 'Industrialização', 'Globalização', 'Desertificação'], correta: 0 },
+  { id: 'hu-f1', assunto: 'Filosofia', enunciado: 'Quem é o autor da célebre frase "Penso, logo existo"?', alternativas: ['Platão', 'Descartes', 'Kant', 'Nietzsche'], correta: 1 },
+  { id: 'hu-f2', assunto: 'Filosofia', enunciado: 'Qual filósofo grego, mestre de Aristóteles, escreveu "A República"?', alternativas: ['Sócrates', 'Platão', 'Heráclito', 'Epicuro'], correta: 1 },
+  { id: 'hu-s1', assunto: 'Sociologia', enunciado: 'Qual sociólogo desenvolveu o conceito de "fato social"?', alternativas: ['Émile Durkheim', 'Karl Marx', 'Max Weber', 'Auguste Comte'], correta: 0 },
+  { id: 'hu-s2', assunto: 'Sociologia', enunciado: 'Para Karl Marx, o conflito central da sociedade capitalista ocorre entre:', alternativas: ['Clero e nobreza', 'Burguesia e proletariado', 'Campo e cidade', 'Jovens e idosos'], correta: 1 },
 ]
