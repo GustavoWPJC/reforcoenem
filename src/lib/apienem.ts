@@ -38,7 +38,7 @@ const limpar = (texto: string) =>
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
 
-function classificarMatematica(texto: string): string | null {
+export function classificarMatematica(texto: string): string | null {
   const t = limpar(texto)
   if (/probabilidade|sorteio|sorteada|sorteado|aleatori|chance/.test(t)) return 'Probabilidade'
   if (/(?<!velocidade )\bmedia\b|mediana|\bmoda\b|desvio|frequencia|amostra/.test(t)) return 'Estatística'
@@ -48,7 +48,7 @@ function classificarMatematica(texto: string): string | null {
   return null
 }
 
-function classificarHumanas(texto: string): string | null {
+export function classificarHumanas(texto: string): string | null {
   const t = limpar(texto)
   if (/filosof|platao|aristoteles|socrates|descartes|kant|nietzsche|hobbes|locke|rousseau|iluminis|\betica\b/.test(t)) return 'Filosofia'
   if (/sociolog|durkheim|weber|marx|desigualdade|movimento social|cidadania|identidade|preconceito|ideologia|capitalis/.test(t)) return 'Sociologia'
